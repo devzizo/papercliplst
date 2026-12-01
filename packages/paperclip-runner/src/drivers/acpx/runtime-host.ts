@@ -63,6 +63,7 @@ import {
 import { acpxRuntimePermissionPolicy } from "./permission-policy.js";
 import {
   resolveQualifiedAcpxProfile,
+  isAcpxProviderPolicyAgent,
   type QualifiedAcpxAgent,
   type QualifiedAcpxProfile,
 } from "./qualified-profiles.js";
@@ -261,6 +262,8 @@ export interface AcpxRetainedCleanupFailure {
 export interface AcpxRuntimeHostDependencies {
   verifyInstallation?: (
     profile: QualifiedAcpxProfile,
+    candidateAdmission?: AcpxCandidateStartupAdmission,
+    options?: { signal?: AbortSignal },
   ) => Promise<VerifiedAcpxInstallation>;
   /** Internal test seam for aborting credential acquisition. */
   stageCredential?: typeof stageManagedCodexCredential;
@@ -441,7 +444,7 @@ export class AcpxRuntimeHost {
           grokEffort: resolveGrokEffort(options.agent, options.grokEffort),
           grokDisableWebSearch: resolveGrokDisableWebSearch(options.agent, options.grokDisableWebSearch),
           ...(preconfigured || preparedHome ? { homeBinding: preconfiguredHomeEnvironment(options.environment) } : {}),
-          ...(["cursor", "copilot", "pi", "kimi"].includes(options.agent) && options.providerPolicy !== undefined
+          ...(isAcpxProviderPolicyAgent(options.agent) && options.providerPolicy !== undefined
             ? { providerPolicy: options.providerPolicy } : {}),
         }),
       dependencies.retainAdmissionCleanup,
@@ -472,14 +475,14 @@ export class AcpxRuntimeHost {
       options.signal,
       () =>
         dependencies.verifyInstallation
-          ? dependencies.verifyInstallation(profile)
+          ? dependencies.verifyInstallation(profile, options.candidateAdmission, { signal: options.signal })
           : swarmRoute
             // The trusted /swarm turn runs the pinned Antigravity CLI, not the registry server.
             ? verifyAntigravitySwarmInstallation(() => {
               if (swarmStateDirectory === null) throw new Error("Antigravity CLI state directory is not prepared");
               return swarmStateDirectory;
             }, { channel: swarmBinding!.channel })
-            : verifyAcpxProfileInstallation(profile, options.candidateAdmission),
+            : verifyAcpxProfileInstallation(profile, options.candidateAdmission, { signal: options.signal }),
       dependencies.retainAdmissionCleanup,
     ).catch(error => { throw recordAcpxAdmissionFailure(error, "installation"); });
     if (!swarmRoute && installation.commandDigest !== profile.commandDigest) {

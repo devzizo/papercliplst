@@ -1743,7 +1743,7 @@ export interface CapabilityRunnerdCodexTransportOptions extends RunnerExecutionD
   acpxAgent?: QualifiedAcpxAgent;
   providerStartedTurns?: boolean;
   /** Explicit evaluation-only candidate selection, never derived from persisted session input. */
-  acpxCandidateProfile?: "pi" | "cursor" | "copilot" | "kimi";
+  acpxCandidateProfile?: "pi" | "cursor" | "copilot" | "kimi" | "dsh";
   /** Server/operator authority; never derived from persisted agent or provider input. */
   acpxCandidateAdmission?: AcpxCandidateAdmission;
   acpxPermissionMode?: NativeAcpxPermissionMode;
@@ -10027,7 +10027,7 @@ export function resolveRunnerdCodexSkillInputs(
  */
 export function coldAdmissionTimeoutMs(provider: string | undefined, agent: string | undefined, coldProcess: boolean): number {
   if (!coldProcess) return 30_000;
-  return (provider === "acpx" && (agent === "pi" || agent === "claude")) || provider === "opencode" ? 60_000 : 30_000;
+  return (provider === "acpx" && (agent === "pi" || agent === "claude" || agent === "dsh")) || provider === "opencode" ? 60_000 : 30_000;
 }
 
 export interface RunnerCommandFailure extends Error {

@@ -4,6 +4,16 @@
   "driverKind": "acpx_runtime",
   "protocolVersion": 1,
   "profiles": {
+    "dsh": {
+      "agentProfileVersion": 1,
+      "agentServerPackage": "builtin:dsh-acp",
+      "agentServerVersion": "1",
+      "agentRuntimePackage": "@deepseek-ai/dsh",
+      "agentRuntimeVersion": "0.2.1-rc.5",
+      "commandDigest": "sha256:395ba2b21206a6b80530015bb9925f6ac2acf557249f8b0d0ad479c8cf15a648",
+      "requiresProviderPolicy": true,
+      "qualificationStatus": "pending"
+    },
     "antigravity": {
       "agentProfileVersion": 2,
       "agentServerPackage": "native:antigravity-acp",

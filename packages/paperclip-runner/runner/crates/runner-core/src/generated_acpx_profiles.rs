@@ -45,6 +45,16 @@ pub(crate) fn antigravity_native_closure(
 
 pub(crate) fn acpx_release_profile(agent: &str) -> Option<AcpxReleaseProfile> {
     Some(match agent {
+        "dsh" => AcpxReleaseProfile {
+            agent_server_package: "builtin:dsh-acp",
+            agent_server_version: "1",
+            agent_runtime_package: Some("@deepseek-ai/dsh"),
+            agent_runtime_version: Some("0.2.1-rc.5"),
+            command_digest:
+                "sha256:395ba2b21206a6b80530015bb9925f6ac2acf557249f8b0d0ad479c8cf15a648",
+            requires_provider_policy: true,
+            qualification_pending: true,
+        },
         "antigravity" => AcpxReleaseProfile {
             agent_server_package: "native:antigravity-acp",
             agent_server_version: "1.5.2",
