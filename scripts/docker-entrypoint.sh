@@ -35,6 +35,14 @@ if [ "$(id -g node)" -ne "$PGID" ]; then
     changed=1
 fi
 
+# Platforms such as Railway mount the persistent volume at /paperclip owned
+# by root. Without a UID/GID remap the block above is skipped, so the node
+# user could not create files there (EACCES on mkdir). Hand the volume to
+# node once when its owner does not match the runtime UID.
+if [ -d /paperclip ] && [ "$(stat -c %u /paperclip)" != "$PUID" ]; then
+    changed=1
+fi
+
 if [ "$changed" = "1" ]; then
     chown -R node:node /paperclip
 fi
